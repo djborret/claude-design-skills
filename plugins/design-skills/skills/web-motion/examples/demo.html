@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion recipes · Aurora Finance (fictitious brand)</title>
+<style>
+  :root {
+    --motion-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --motion-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --motion-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --motion-fast: 150ms;
+    --motion-standard: 200ms;
+    --motion-focal: 550ms;
+    --motion-reduced: calc(var(--motion-standard) * 0.6); /* fade under reduced motion (accessibility.md) */
+    /* Fictitious example brand: replace these colors with the client's brand colors and recompute contrast. */
+    /* WCAG (Web Content Accessibility Guidelines) contrast computed: white on primary 5.47 · danger on white 6.57 · dark focus on white 12.48 */
+    --primary: #0F766E; --dark: #123A35; --danger: #B42318; --text: #141414; --bg: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 120px; }
+  h1 { font-family: system-ui, sans-serif; color: var(--dark); font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 6px; color: var(--dark); }
+  p { margin: 0 0 12px; line-height: 1.5; }
+  .note { color: #4a5563; font-size: .9rem; }
+  section { background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 20px; margin-top: 16px; }
+  button { font: inherit; min-height: 44px; }
+
+  /* Recipe 1: pressing a button */
+  .button { background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer;
+    transition: transform var(--motion-fast) var(--motion-out), background-color var(--motion-fast) ease; }
+  .button:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .button:hover { background: var(--dark); } }
+  /* :focus fallback for Safari 15.0-15.3; :focus-visible (15.4+) removes the ring on tap */
+  button:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  button:focus:not(:focus-visible) { outline: none; }
+
+  /* Recipe 2: dropdown menu that grows from its button */
+  .anchor { position: relative; display: inline-block; }
+  .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; margin: 0; padding: 6px; list-style: none;
+    background: #fff; border: 1px solid #dde3ea; border-radius: 10px; box-shadow: 0 8px 24px rgba(18, 58, 53, .12);
+    transform-origin: top left; opacity: 0; transform: scale(0.95);
+    transition: opacity var(--motion-standard) var(--motion-out), transform var(--motion-standard) var(--motion-out); }
+  .menu.open { opacity: 1; transform: none; }
+  .option { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .option:hover { background: #e8f4f2; } }
+
+  /* Recipe 3: toast with a transition (interruptible); leaves the way it came in, in 70 % of the time */
+  .toast { position: fixed; left: 50%; bottom: 24px; margin-left: -160px; width: 320px; max-width: calc(100% - 32px);
+    background: var(--dark); color: #fff; border-radius: 10px; padding: 14px 16px;
+    opacity: 0; transform: translateY(100%);
+    transition: opacity calc(var(--motion-standard) * 0.7) var(--motion-out), transform calc(var(--motion-standard) * 0.7) var(--motion-out); }
+  .toast.open { opacity: 1; transform: none; transition-duration: var(--motion-standard); }
+  @media (max-width: 400px) { .toast { left: 16px; right: 16px; width: auto; margin-left: 0; } }
+
+  /* Recipe 4: cancel with confirmation; press and hold is only a pointer shortcut */
+  .confirm { position: relative; overflow: hidden; border: 2px solid var(--danger); color: var(--danger); background: #fff;
+    border-radius: 10px; padding: 12px 20px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    transition: transform var(--motion-fast) var(--motion-out); }
+  .confirm .fill { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--danger); color: #fff; white-space: nowrap; /* white copy of the label: revealed together with the color */
+    clip-path: inset(0 100% 0 0); transition: clip-path var(--motion-standard) var(--motion-out); }
+  .confirm.pressed .fill { clip-path: inset(0 0 0 0); transition: clip-path 2s linear; }
+  .confirm.pressed { transform: scale(0.97); }
+  .confirm .label { white-space: nowrap; }
+  .confirm.ready .fill, .confirm.done .fill { clip-path: inset(0 0 0 0); }
+  .confirmation { margin-top: 12px; padding: 12px; border: 1px solid #dde3ea; border-radius: 10px; }
+  .confirmation .button + .button { margin-left: 8px; }
+  .button.secondary { background: #fff; color: var(--dark); border: 2px solid var(--dark); }
+
+  /* Reduced motion: less and softer, not zero */
+  @media (prefers-reduced-motion: reduce) {
+    .menu, .toast { transform: none; transition: opacity var(--motion-reduced) ease; }
+    .toast.open { transition-duration: var(--motion-reduced); }
+    .button, .confirm, .confirm .fill, .confirm.pressed .fill { transition: none; } /* includes the pressed selector: same specificity as the 2 s rule */
+    .button:active, .confirm.pressed { transform: none; }
+    .confirm.pressed .fill { clip-path: inset(0 100% 0 0); } /* no bar: progress goes in the text */
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Motion recipes</h1>
+  <p class="note">Aurora Finance is a fictitious brand; all the data on this page is made up.</p>
+  <p class="note">Test page for the <code>web-motion</code> skill: four recipes in HTML (HyperText Markup Language), CSS (Cascading Style Sheets) and JavaScript without libraries. They work in Safari 15 (they don't use <code>@starting-style</code>). On load they play once by themselves for the video. Tested on 2026-11-06 with <code>ver.mjs</code> (Chromium-engine browser) and <code>qa.mjs</code> (Chromium and WebKit).</p>
+
+  <section>
+    <h2>1. Pressing a button</h2>
+    <p>Scale 0.97 in 150 milliseconds with the deceleration curve. Purpose: feedback.</p>
+    <button class="button" type="button">Simulate a loan</button>
+  </section>
+
+  <section>
+    <h2>2. Dropdown menu</h2>
+    <p>Grows from the button's corner (not from the center or from zero), 200 milliseconds. Escape closes it and focus returns to the button. Purpose: location.</p>
+    <div class="anchor">
+      <button class="button" id="open-menu" type="button" aria-expanded="false" aria-controls="menu">Choose a plan ▾</button>
+      <ul class="menu" id="menu" hidden>
+        <li><button class="option" type="button">Basic</button></li>
+        <li><button class="option" type="button">Plus</button></li>
+        <li><button class="option" type="button">Family</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Toast</h2>
+    <p>Enters from the bottom in 200 milliseconds and leaves through the bottom in 140. It is a transition: if you ask for it twice in a row it doesn't restart. Purpose: state.</p>
+    <button class="button" id="show-toast" type="button">Save application</button>
+  </section>
+
+  <section>
+    <h2>4. Cancel with confirmation</h2>
+    <p>Tapping, clicking or pressing Enter opens the confirmation. Pointer shortcut: press and hold for 2 seconds and release; if you leave the button before releasing, nothing happens. Purpose: feedback on an action that can't be undone.</p>
+    <button class="confirm" id="cancel" type="button" aria-describedby="cancel-help"><span class="label">Cancel application</span><span class="fill" aria-hidden="true">Cancel application</span></button>
+    <p class="note" id="cancel-help">Or press and hold for 2 seconds and release.</p>
+    <div class="confirmation" id="confirmation" role="group" aria-labelledby="question" hidden>
+      <p id="question"><strong>Cancel the application?</strong> This can't be undone.</p>
+      <button class="button" id="yes-cancel" type="button">Yes, cancel</button><button class="button secondary" id="no-cancel" type="button">No</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>Application saved.</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Each cycle clears the previous close's listener and fallback (fast open and close don't collide)
+  function clearClose(el) {
+    clearTimeout(el.closeTimer);
+    if (el.onEnd) el.removeEventListener('transitionend', el.onEnd);
+    el.onEnd = null;
+  }
+  function open(el) {
+    clearClose(el);
+    el.hidden = false;
+    el.offsetWidth; // forces a paint of the initial state before animating
+    el.classList.add('open');
+  }
+  function close(el) {
+    el.classList.remove('open');
+    clearClose(el);
+    const done = () => { clearClose(el); if (!el.classList.contains('open')) el.hidden = true; };
+    el.onEnd = (e) => { if (e.target === el && e.propertyName === 'opacity') done(); }; // only the fade marks the end
+    el.addEventListener('transitionend', el.onEnd);
+    el.closeTimer = setTimeout(done, 400); // fallback if transitionend never arrives; longer than any close
+  }
+
+  // Menu
+  const menuButton = document.getElementById('open-menu');
+  const menu = document.getElementById('menu');
+  function toggleMenu(force) {
+    const openIt = typeof force === 'boolean' ? force : !menu.classList.contains('open');
+    menuButton.setAttribute('aria-expanded', String(openIt));
+    openIt ? open(menu) : close(menu);
+  }
+  menuButton.addEventListener('click', () => toggleMenu());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { toggleMenu(false); menuButton.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.anchor') && menu.classList.contains('open')) toggleMenu(false); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.option')) { menuButton.firstChild.textContent = e.target.textContent + ' '; toggleMenu(false); menuButton.focus(); } });
+
+  // Toast: the timer pauses while the tab is hidden
+  const toast = document.getElementById('toast');
+  let remaining = 0, timestamp = 0, timer = null;
+  function scheduleClose(ms) { clearTimeout(timer); remaining = ms; timestamp = Date.now(); timer = setTimeout(() => close(toast), ms); }
+  function showToast() { open(toast); scheduleClose(2500); }
+  document.getElementById('show-toast').addEventListener('click', showToast);
+  document.addEventListener('visibilitychange', () => {
+    if (!toast.classList.contains('open')) return;
+    if (document.hidden) { clearTimeout(timer); remaining -= Date.now() - timestamp; }
+    else scheduleClose(Math.max(remaining, 800));
+  });
+
+  // Cancel: normal confirmation (keyboard, tap, click) + press-and-hold shortcut (pointer only).
+  // The shortcut completes on RELEASE (WCAG 2.5.2) and is cancelled at the first point outside the button.
+  const cancelBtn = document.getElementById('cancel');
+  const label = cancelBtn.querySelector('.label');
+  const fill = cancelBtn.querySelector('.fill');
+  const confirmation = document.getElementById('confirmation');
+  const noCancel = document.getElementById('no-cancel');
+  const TEXT = 'Cancel application';
+  let wait = null, countdown = null, activePointer = null, fromShortcut = false;
+
+  function setText(t) { label.textContent = fill.textContent = t; }
+  function cancelApplication() {
+    cancelBtn.classList.remove('pressed', 'ready'); cancelBtn.classList.add('done');
+    cancelBtn.setAttribute('aria-disabled', 'true'); setText('Application cancelled');
+    confirmation.hidden = true; cancelBtn.focus();
+  }
+  function openConfirmation() {
+    if (cancelBtn.classList.contains('done')) return;
+    confirmation.hidden = false; noCancel.focus();
+  }
+  function closeConfirmation() { confirmation.hidden = true; cancelBtn.focus(); }
+
+  function outside(e) {
+    const r = cancelBtn.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+  function press(e) {
+    if (cancelBtn.classList.contains('done') || !e.isPrimary || e.button > 0) return;
+    abort(); // no timer from a previous gesture stays alive
+    activePointer = e.pointerId;
+    cancelBtn.classList.add('pressed');
+    let s = 2;
+    if (reduce.matches) { setText('Hold… 2 s'); countdown = setInterval(() => { s -= 1; if (s > 0) setText('Hold… ' + s + ' s'); }, 1000); }
+    wait = setTimeout(() => { clearInterval(countdown); cancelBtn.classList.add('ready'); setText('Release to cancel'); }, 2000); // own timer, not transitionend
+  }
+  function abort() {
+    clearTimeout(wait); clearInterval(countdown); activePointer = null;
+    cancelBtn.classList.remove('pressed', 'ready');
+    if (!cancelBtn.classList.contains('done')) setText(TEXT);
+  }
+  cancelBtn.addEventListener('pointerdown', press);
+  cancelBtn.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== activePointer) return;
+    // On touchscreens the browser captures the finger on the button and doesn't fire pointerleave:
+    // check where it was released so that releasing outside never cancels the application.
+    const ready = !outside(e) && cancelBtn.classList.contains('ready');
+    abort();
+    if (ready) { fromShortcut = true; cancelApplication(); }
+  });
+  // Leaving once aborts the gesture; re-entering doesn't reactivate it (a new pointerdown is needed)
+  cancelBtn.addEventListener('pointermove', (e) => { if (e.pointerId === activePointer && outside(e)) abort(); });
+  ['pointerleave', 'pointercancel'].forEach((t) => cancelBtn.addEventListener(t, (e) => { if (e.pointerId === activePointer) abort(); }));
+  cancelBtn.addEventListener('click', () => { if (fromShortcut) { fromShortcut = false; return; } openConfirmation(); });
+  document.getElementById('yes-cancel').addEventListener('click', cancelApplication);
+  noCancel.addEventListener('click', closeConfirmation);
+  confirmation.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirmation(); });
+
+  // Automatic demonstration, once (for the ver.mjs video); it doesn't run under reduced motion.
+  // It has its own state: it never touches the real gesture. It stops for good on the first real use
+  // (pointerdown, key or focus) or if the person turns on reduced motion.
+  const demoTimers = [];
+  let demoPressing = false;
+  function stopDemo(e) {
+    if (e && e.isTrusted === false) return;
+    demoTimers.forEach(clearTimeout); demoTimers.length = 0;
+    if (demoPressing) { demoPressing = false; if (activePointer === null) cancelBtn.classList.remove('pressed'); }
+    ['pointerdown', 'keydown', 'focusin'].forEach((t) => document.removeEventListener(t, stopDemo, true));
+    reduce.removeEventListener?.('change', stopDemo);
+  }
+  if (!reduce.matches) {
+    ['pointerdown', 'keydown', 'focusin'].forEach((t) => document.addEventListener(t, stopDemo, true)); // capture: runs before the button
+    reduce.addEventListener?.('change', stopDemo);
+    const step = (ms, f) => demoTimers.push(setTimeout(f, ms));
+    step(900, () => toggleMenu(true));
+    step(2600, () => toggleMenu(false));
+    step(3000, showToast);
+    step(3600, () => { demoPressing = true; cancelBtn.classList.add('pressed'); }); // the bar only, no confirmation
+    step(4600, () => { demoPressing = false; cancelBtn.classList.remove('pressed'); }); // released halfway: the bar returns quickly
+  }
+
+  document.documentElement.classList.add('js-motion'); // at the end: if something fails earlier, nothing stays hidden
+</script>
+</body>
+</html>

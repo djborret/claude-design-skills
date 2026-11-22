@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recetas de movimiento · Finanzas Aurora (marca ficticia)</title>
+<style>
+  :root {
+    --mov-salida: cubic-bezier(0.23, 1, 0.32, 1);
+    --mov-entrada-salida: cubic-bezier(0.77, 0, 0.175, 1);
+    --mov-cajon: cubic-bezier(0.32, 0.72, 0, 1);
+    --mov-rapida: 150ms;
+    --mov-estandar: 200ms;
+    --mov-focal: 550ms;
+    --mov-reducida: calc(var(--mov-estandar) * 0.6); /* fundido con movimiento reducido (accesibilidad.md) */
+    /* Marca ficticia de ejemplo: cambia estos colores por los de la marca del cliente y recalcula el contraste. */
+    /* Contraste WCAG (pautas de accesibilidad web) calculado: blanco sobre primario 5,47 · peligro sobre blanco 6,57 · foco oscuro sobre blanco 12,48 */
+    --primario: #0F766E; --oscuro: #123A35; --peligro: #B42318; --texto: #141414; --fondo: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texto); background: var(--fondo); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 120px; }
+  h1 { font-family: system-ui, sans-serif; color: var(--oscuro); font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 6px; color: var(--oscuro); }
+  p { margin: 0 0 12px; line-height: 1.5; }
+  .nota { color: #4a5563; font-size: .9rem; }
+  section { background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 20px; margin-top: 16px; }
+  button { font: inherit; min-height: 44px; }
+
+  /* Receta 1: pulsar un botón */
+  .boton { background: var(--primario); color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer;
+    transition: transform var(--mov-rapida) var(--mov-salida), background-color var(--mov-rapida) ease; }
+  .boton:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .boton:hover { background: var(--oscuro); } }
+  /* :focus de respaldo para Safari 15.0-15.3; :focus-visible (15.4+) quita el anillo al tocar */
+  button:focus { outline: 3px solid var(--oscuro); outline-offset: 2px; }
+  button:focus:not(:focus-visible) { outline: none; }
+
+  /* Receta 2: menú desplegable que crece desde su botón */
+  .ancla { position: relative; display: inline-block; }
+  .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; margin: 0; padding: 6px; list-style: none;
+    background: #fff; border: 1px solid #dde3ea; border-radius: 10px; box-shadow: 0 8px 24px rgba(18, 58, 53, .12);
+    transform-origin: top left; opacity: 0; transform: scale(0.95);
+    transition: opacity var(--mov-estandar) var(--mov-salida), transform var(--mov-estandar) var(--mov-salida); }
+  .menu.abierto { opacity: 1; transform: none; }
+  .opcion { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .opcion:hover { background: #e8f4f2; } }
+
+  /* Receta 3: aviso con transición (interrumpible); sale por donde entró, en el 70 % del tiempo */
+  .aviso { position: fixed; left: 50%; bottom: 24px; margin-left: -160px; width: 320px; max-width: calc(100% - 32px);
+    background: var(--oscuro); color: #fff; border-radius: 10px; padding: 14px 16px;
+    opacity: 0; transform: translateY(100%);
+    transition: opacity calc(var(--mov-estandar) * 0.7) var(--mov-salida), transform calc(var(--mov-estandar) * 0.7) var(--mov-salida); }
+  .aviso.abierto { opacity: 1; transform: none; transition-duration: var(--mov-estandar); }
+  @media (max-width: 400px) { .aviso { left: 16px; right: 16px; width: auto; margin-left: 0; } }
+
+  /* Receta 4: anular con confirmación; mantener pulsado es solo atajo del puntero */
+  .confirmar { position: relative; overflow: hidden; border: 2px solid var(--peligro); color: var(--peligro); background: #fff;
+    border-radius: 10px; padding: 12px 20px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    transition: transform var(--mov-rapida) var(--mov-salida); }
+  .confirmar .relleno { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--peligro); color: #fff; white-space: nowrap; /* copia blanca del rótulo: se revela junto con el color */
+    clip-path: inset(0 100% 0 0); transition: clip-path var(--mov-estandar) var(--mov-salida); }
+  .confirmar.presionado .relleno { clip-path: inset(0 0 0 0); transition: clip-path 2s linear; }
+  .confirmar.presionado { transform: scale(0.97); }
+  .confirmar .rotulo { white-space: nowrap; }
+  .confirmar.listo .relleno, .confirmar.hecho .relleno { clip-path: inset(0 0 0 0); }
+  .confirmacion { margin-top: 12px; padding: 12px; border: 1px solid #dde3ea; border-radius: 10px; }
+  .confirmacion .boton + .boton { margin-left: 8px; }
+  .boton.secundario { background: #fff; color: var(--oscuro); border: 2px solid var(--oscuro); }
+
+  /* Movimiento reducido: menos y más suave, no cero */
+  @media (prefers-reduced-motion: reduce) {
+    .menu, .aviso { transform: none; transition: opacity var(--mov-reducida) ease; }
+    .aviso.abierto { transition-duration: var(--mov-reducida); }
+    .boton, .confirmar, .confirmar .relleno, .confirmar.presionado .relleno { transition: none; } /* incluye el selector presionado: misma especificidad que la regla de 2 s */
+    .boton:active, .confirmar.presionado { transform: none; }
+    .confirmar.presionado .relleno { clip-path: inset(0 100% 0 0); } /* sin barra: el progreso va en el texto */
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Recetas de movimiento</h1>
+  <p class="nota">Finanzas Aurora es una marca ficticia; todos los datos de esta página son inventados.</p>
+  <p class="nota">Página de prueba de la skill <code>animacion-web</code>: cuatro recetas en HTML (lenguaje de páginas web), hojas de estilo y JavaScript sin librerías. Funcionan en Safari 15 (no usan <code>@starting-style</code>). Al cargar se reproducen una vez solas para el video. Probada el 2026-11-06 con <code>ver.mjs</code> (navegador de motor Chromium) y <code>qa.mjs</code> (Chromium y WebKit).</p>
+
+  <section>
+    <h2>1. Pulsar un botón</h2>
+    <p>Escala 0,97 en 150 milisegundos con la curva de desaceleración. Propósito: respuesta.</p>
+    <button class="boton" type="button">Simular crédito</button>
+  </section>
+
+  <section>
+    <h2>2. Menú desplegable</h2>
+    <p>Crece desde la esquina del botón (no desde el centro ni desde cero), 200 milisegundos. Escape lo cierra y el foco vuelve al botón. Propósito: ubicación.</p>
+    <div class="ancla">
+      <button class="boton" id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Elegir plan ▾</button>
+      <ul class="menu" id="menu" hidden>
+        <li><button class="opcion" type="button">Básico</button></li>
+        <li><button class="opcion" type="button">Plus</button></li>
+        <li><button class="opcion" type="button">Familiar</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Aviso</h2>
+    <p>Entra desde abajo en 200 milisegundos y sale por abajo en 140. Es una transición: si lo pides dos veces seguidas no reinicia. Propósito: estado.</p>
+    <button class="boton" id="mostrar-aviso" type="button">Guardar solicitud</button>
+  </section>
+
+  <section>
+    <h2>4. Anular con confirmación</h2>
+    <p>Tocar, hacer clic o pulsar Enter abre la confirmación. Atajo con el puntero: mantener pulsado 2 segundos y soltar; si te sales del botón antes de soltar, no pasa nada. Propósito: respuesta en una acción que no se deshace.</p>
+    <button class="confirmar" id="anular" type="button" aria-describedby="ayuda-anular"><span class="rotulo">Anular solicitud</span><span class="relleno" aria-hidden="true">Anular solicitud</span></button>
+    <p class="nota" id="ayuda-anular">O mantén pulsado 2 segundos y suelta.</p>
+    <div class="confirmacion" id="confirmacion" role="group" aria-labelledby="pregunta" hidden>
+      <p id="pregunta"><strong>¿Anular la solicitud?</strong> No se puede deshacer.</p>
+      <button class="boton" id="si-anular" type="button">Sí, anular</button><button class="boton secundario" id="no-anular" type="button">No</button>
+    </div>
+  </section>
+</main>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite" hidden>Solicitud guardada.</div>
+
+<script>
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Cada ciclo limpia la escucha y el respaldo del cierre anterior (abrir y cerrar rápido no se cruzan)
+  function limpiarCierre(el) {
+    clearTimeout(el.finCierre);
+    if (el.alTerminar) el.removeEventListener('transitionend', el.alTerminar);
+    el.alTerminar = null;
+  }
+  function abrir(el) {
+    limpiarCierre(el);
+    el.hidden = false;
+    el.offsetWidth; // fuerza a pintar el estado inicial antes de animar
+    el.classList.add('abierto');
+  }
+  function cerrar(el) {
+    el.classList.remove('abierto');
+    limpiarCierre(el);
+    const fin = () => { limpiarCierre(el); if (!el.classList.contains('abierto')) el.hidden = true; };
+    el.alTerminar = (e) => { if (e.target === el && e.propertyName === 'opacity') fin(); }; // solo el fundido marca el fin
+    el.addEventListener('transitionend', el.alTerminar);
+    el.finCierre = setTimeout(fin, 400); // respaldo si no llega transitionend; más largo que cualquier cierre
+  }
+
+  // Menú
+  const botonMenu = document.getElementById('abrir-menu');
+  const menu = document.getElementById('menu');
+  function alternarMenu(forzar) {
+    const abrirlo = typeof forzar === 'boolean' ? forzar : !menu.classList.contains('abierto');
+    botonMenu.setAttribute('aria-expanded', String(abrirlo));
+    abrirlo ? abrir(menu) : cerrar(menu);
+  }
+  botonMenu.addEventListener('click', () => alternarMenu());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('abierto')) { alternarMenu(false); botonMenu.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.ancla') && menu.classList.contains('abierto')) alternarMenu(false); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.opcion')) { botonMenu.firstChild.textContent = e.target.textContent + ' '; alternarMenu(false); botonMenu.focus(); } });
+
+  // Aviso: el temporizador se pausa con la pestaña oculta
+  const aviso = document.getElementById('aviso');
+  let restante = 0, marcaTiempo = 0, temporizador = null;
+  function programarCierre(ms) { clearTimeout(temporizador); restante = ms; marcaTiempo = Date.now(); temporizador = setTimeout(() => cerrar(aviso), ms); }
+  function mostrarAviso() { abrir(aviso); programarCierre(2500); }
+  document.getElementById('mostrar-aviso').addEventListener('click', mostrarAviso);
+  document.addEventListener('visibilitychange', () => {
+    if (!aviso.classList.contains('abierto')) return;
+    if (document.hidden) { clearTimeout(temporizador); restante -= Date.now() - marcaTiempo; }
+    else programarCierre(Math.max(restante, 800));
+  });
+
+  // Anular: confirmación normal (teclado, toque, clic) + atajo de mantener pulsado (solo puntero).
+  // El atajo se completa al SOLTAR (WCAG 2.5.2) y se cancela al primer punto fuera del botón.
+  const anular = document.getElementById('anular');
+  const rotulo = anular.querySelector('.rotulo');
+  const relleno = anular.querySelector('.relleno');
+  const confirmacion = document.getElementById('confirmacion');
+  const noAnular = document.getElementById('no-anular');
+  const TEXTO = 'Anular solicitud';
+  let espera = null, cuenta = null, punteroActivo = null, vinoDelAtajo = false;
+
+  function ponerTexto(t) { rotulo.textContent = relleno.textContent = t; }
+  function anularSolicitud() {
+    anular.classList.remove('presionado', 'listo'); anular.classList.add('hecho');
+    anular.setAttribute('aria-disabled', 'true'); ponerTexto('Solicitud anulada');
+    confirmacion.hidden = true; anular.focus();
+  }
+  function abrirConfirmacion() {
+    if (anular.classList.contains('hecho')) return;
+    confirmacion.hidden = false; noAnular.focus();
+  }
+  function cerrarConfirmacion() { confirmacion.hidden = true; anular.focus(); }
+
+  function fuera(e) {
+    const r = anular.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+  function presionar(e) {
+    if (anular.classList.contains('hecho') || !e.isPrimary || e.button > 0) return;
+    cancelar(); // ningún temporizador de un gesto anterior sigue vivo
+    punteroActivo = e.pointerId;
+    anular.classList.add('presionado');
+    let s = 2;
+    if (reducir.matches) { ponerTexto('Mantén… 2 s'); cuenta = setInterval(() => { s -= 1; if (s > 0) ponerTexto('Mantén… ' + s + ' s'); }, 1000); }
+    espera = setTimeout(() => { clearInterval(cuenta); anular.classList.add('listo'); ponerTexto('Suelta para anular'); }, 2000); // temporizador propio, no transitionend
+  }
+  function cancelar() {
+    clearTimeout(espera); clearInterval(cuenta); punteroActivo = null;
+    anular.classList.remove('presionado', 'listo');
+    if (!anular.classList.contains('hecho')) ponerTexto(TEXTO);
+  }
+  anular.addEventListener('pointerdown', presionar);
+  anular.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== punteroActivo) return;
+    // En pantalla táctil el navegador retiene el dedo en el botón y no avisa pointerleave:
+    // se comprueba dónde se soltó para que soltar fuera nunca anule.
+    const listo = !fuera(e) && anular.classList.contains('listo');
+    cancelar();
+    if (listo) { vinoDelAtajo = true; anularSolicitud(); }
+  });
+  // Salir una vez cancela el gesto; volver a entrar no lo reactiva (hace falta un nuevo pointerdown)
+  anular.addEventListener('pointermove', (e) => { if (e.pointerId === punteroActivo && fuera(e)) cancelar(); });
+  ['pointerleave', 'pointercancel'].forEach((t) => anular.addEventListener(t, (e) => { if (e.pointerId === punteroActivo) cancelar(); }));
+  anular.addEventListener('click', () => { if (vinoDelAtajo) { vinoDelAtajo = false; return; } abrirConfirmacion(); });
+  document.getElementById('si-anular').addEventListener('click', anularSolicitud);
+  noAnular.addEventListener('click', cerrarConfirmacion);
+  confirmacion.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarConfirmacion(); });
+
+  // Demostración automática una sola vez (para el video de ver.mjs); no corre con movimiento reducido.
+  // Tiene su propio estado: nunca toca el gesto real. Se detiene para siempre al primer uso real
+  // (pointerdown, tecla o foco) o si la persona activa el movimiento reducido.
+  const tiemposDemo = [];
+  let demoPulsando = false;
+  function pararDemo(e) {
+    if (e && e.isTrusted === false) return;
+    tiemposDemo.forEach(clearTimeout); tiemposDemo.length = 0;
+    if (demoPulsando) { demoPulsando = false; if (punteroActivo === null) anular.classList.remove('presionado'); }
+    ['pointerdown', 'keydown', 'focusin'].forEach((t) => document.removeEventListener(t, pararDemo, true));
+    reducir.removeEventListener?.('change', pararDemo);
+  }
+  if (!reducir.matches) {
+    ['pointerdown', 'keydown', 'focusin'].forEach((t) => document.addEventListener(t, pararDemo, true)); // captura: corre antes que el botón
+    reducir.addEventListener?.('change', pararDemo);
+    const paso = (ms, f) => tiemposDemo.push(setTimeout(f, ms));
+    paso(900, () => alternarMenu(true));
+    paso(2600, () => alternarMenu(false));
+    paso(3000, mostrarAviso);
+    paso(3600, () => { demoPulsando = true; anular.classList.add('presionado'); }); // solo la barra, sin confirmar
+    paso(4600, () => { demoPulsando = false; anular.classList.remove('presionado'); }); // suelta a la mitad: la barra vuelve rápido
+  }
+
+  document.documentElement.classList.add('js-mov'); // al final: si algo falla antes, nada queda oculto
+</script>
+</body>
+</html>

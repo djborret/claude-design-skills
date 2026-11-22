@@ -1,0 +1,8 @@
+{
+  "name": "design-skills-es",
+  "version": "0.1.0",
+  "description": "Skills en español de dirección visual, animación web y revisión de páginas, con herramientas locales de QA (aseguramiento de calidad) y revisión visual.",
+  "author": { "name": "the claude-design-skills contributors" },
+  "license": "MIT",
+  "keywords": ["diseño", "web", "animación", "accesibilidad", "qa", "español"]
+}

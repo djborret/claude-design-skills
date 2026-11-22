@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "design-skills-marketplace",
+  "owner": { "name": "the claude-design-skills contributors" },
+  "metadata": { "description": "Design skills for Claude Code: art direction, web motion and page review. English and Spanish editions." },
+  "plugins": [
+    {
+      "name": "design-skills",
+      "source": "./plugins/design-skills",
+      "description": "Art direction, web motion and page review skills (English), with local QA and visual review tools.",
+      "category": "design",
+      "keywords": ["design", "web", "motion", "accessibility", "qa"]
+    },
+    {
+      "name": "design-skills-es",
+      "source": "./plugins/design-skills-es",
+      "description": "Dirección visual, animación web y revisión de páginas (español), con herramientas locales de QA y revisión visual.",
+      "category": "design",
+      "keywords": ["diseño", "animación", "accesibilidad", "español"]
+    }
+  ]
+}
