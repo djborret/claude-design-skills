@@ -2,7 +2,7 @@
 
 **Design skills for [Claude Code](https://code.claude.com) that make it work like a small design studio: art direction, restrained web motion, and a page review that checks its own work in a real browser.**
 
-Adapted, integrated and translated into Spanish by **Dagoberto Borré**, PMP®.
+Adapted, integrated and translated into Spanish by **Dagoberto Borré**, PMP® ([how this was built](#how-this-was-built)).
 
 English · [Español](README.es.md)
 
@@ -26,6 +26,20 @@ Everything runs on your machine. Nothing is sent to external services.
   <img src="docs/demo-mobile.png" alt="The same demo page on a phone screen" width="200">
 </p>
 <p align="center"><sub>The <code>web-motion</code> demo (fictitious brand) as captured by <code>ver.mjs</code>: 0 console errors, 0 WCAG AA failures in <code>qa.mjs</code>.</sub></p>
+
+## How this was built
+
+I'm a project manager, not a developer. I built this by **directing AI agents** (Claude Code, Codex and Antigravity) and checking their work: I chose the sources, decided what to keep, cut and change, set the quality rules, and accepted nothing without screenshots and a QA report.
+
+What that work produced:
+
+- **Six open-source projects merged into three skills that work as one.** They cross-reference each other and share a single severity scale (S1 blocker → S4 polish), so design, motion and review speak the same language.
+- **Animations rewritten in plain HTML, CSS and JavaScript.** The originals depended on React and animation libraries; the new recipes need none and work on iPhone with Safari 15+.
+- **Corrections to the sources.** Nothing grows from zero, no `ease-in` on exit, no bounce, ambient motion off by default, and the "AI look" (generic fade-and-rise, purple gradients) flagged as a defect.
+- **Rules of my own.** Never remove an animation without asking the user; never invent figures, awards or conditions the brief does not state; every delivery says what was verified and what was not.
+- **Stress tests for real use.** Worst-case data with long international names, long job titles and large amounts in a configurable currency.
+- **Verification built in.** The skills hand off to two local tools that capture the page in a real browser and run accessibility, HTML, JavaScript, Lighthouse and Safari-compatibility checks.
+- **Two full languages.** Every skill, reference file and notice exists in English and in Spanish, as two installable plugins.
 
 ## Install
 
@@ -65,7 +79,7 @@ Every delivery ends with what was verified (with screenshot and report paths), w
 
 ## Credits
 
-I did not write these skills from scratch: I adapted, integrated and translated excellent open-source work by others into three skills that work together. Full license texts and the list of changes are in each skill's `THIRD-PARTY-NOTICES.md`:
+These skills build on excellent open-source work by others, adapted under their licenses. Full license texts and the list of changes are in each skill's `THIRD-PARTY-NOTICES.md`:
 
 - [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0)
 - [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder (MIT)

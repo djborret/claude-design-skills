@@ -2,7 +2,7 @@
 
 **Skills de diseño para [Claude Code](https://code.claude.com) que lo hacen trabajar como un pequeño estudio de diseño: dirección visual, animación web sobria y una revisión de páginas que comprueba su propio trabajo en un navegador real.**
 
-Adaptadas, integradas y traducidas al español por **Dagoberto Borré**, PMP®.
+Adaptadas, integradas y traducidas al español por **Dagoberto Borré**, PMP® ([cómo se hizo](#cómo-se-hizo)).
 
 [English](README.md) · Español
 
@@ -26,6 +26,20 @@ Todo corre en tu equipo. Nada se envía a servicios externos.
   <img src="docs/demo-mobile.png" alt="La misma página de demostración en la pantalla de un celular" width="200">
 </p>
 <p align="center"><sub>La demostración de <code>animacion-web</code> (marca ficticia) capturada con <code>ver.mjs</code>: 0 errores de consola y 0 fallas WCAG AA en <code>qa.mjs</code>.</sub></p>
+
+## Cómo se hizo
+
+Soy gerente de proyectos, no desarrollador. Lo construí **dirigiendo agentes de IA** (Claude Code, Codex y Antigravity) y revisando su trabajo: elegí las fuentes, decidí qué se mantenía, qué se quitaba y qué se cambiaba, fijé las reglas de calidad y no acepté nada sin capturas de pantalla y un informe de control de calidad.
+
+Lo que produjo ese trabajo:
+
+- **Seis proyectos de código abierto unidos en tres skills que funcionan como una sola.** Se remiten entre sí y comparten una única escala de gravedad (S1 bloquea → S4 pulido), así que diseño, animación y revisión hablan el mismo idioma.
+- **Animaciones reescritas en HTML, CSS y JavaScript sin librerías.** Los originales dependían de React y de librerías de animación; las nuevas recetas no necesitan ninguna y funcionan en iPhone con Safari 15 o superior.
+- **Correcciones a las fuentes.** Nada crece desde cero, no se usa `ease-in` al salir, nada rebota, la animación ambiental está apagada por defecto y el "aspecto de IA" (aparecer y subir genérico, degradados morados) se marca como defecto.
+- **Reglas propias.** Nunca quitar una animación sin preguntar al usuario; nunca inventar cifras, premios ni condiciones que el encargo no diga; cada entrega dice qué se verificó y qué no.
+- **Pruebas de estrés para uso real.** Datos de peor caso con nombres internacionales largos, cargos largos y montos grandes en una moneda configurable.
+- **Verificación incorporada.** Las skills se apoyan en dos herramientas locales que capturan la página en un navegador real y revisan accesibilidad, HTML, JavaScript, Lighthouse y compatibilidad con Safari.
+- **Dos idiomas completos.** Cada skill, archivo de referencia y aviso existe en inglés y en español, como dos plugins instalables.
 
 ## Instalación
 
@@ -65,7 +79,7 @@ Cada entrega termina con lo verificado (con rutas de capturas e informes), lo qu
 
 ## Créditos
 
-No escribí estas skills desde cero: adapté, integré y traduje excelentes proyectos de código abierto de otras personas en tres skills que trabajan juntas. Los textos completos de las licencias y la lista de cambios están en el archivo `AVISOS-DE-TERCEROS.md` de cada skill:
+Estas skills se basan en excelentes proyectos de código abierto de otras personas, adaptados según sus licencias. Los textos completos de las licencias y la lista de cambios están en el archivo `AVISOS-DE-TERCEROS.md` de cada skill:
 
 - [Impeccable](https://github.com/pbakaus/impeccable), de Paul Bakaus (Apache 2.0)
 - [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), de Next Level Builder (MIT)
