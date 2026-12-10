@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "design-skills-marketplace",
-  "owner": { "name": "the claude-design-skills contributors" },
+  "owner": { "name": "Dagoberto Borré" },
   "metadata": { "description": "Design skills for Claude Code: art direction, web motion and page review. English and Spanish editions." },
   "plugins": [
     {

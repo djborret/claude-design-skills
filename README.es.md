@@ -2,6 +2,8 @@
 
 **Skills de diseño para [Claude Code](https://code.claude.com) que lo hacen trabajar como un pequeño estudio de diseño: dirección visual, animación web sobria y una revisión de páginas que comprueba su propio trabajo en un navegador real.**
 
+Adaptadas, integradas y traducidas al español por **Dagoberto Borré**, PMP®.
+
 [English](README.md) · Español
 
 La mayoría de las páginas hechas con IA (inteligencia artificial) se parecen: degradados morados, portada centrada, tres tarjetas y todo aparece desvaneciéndose. Estas skills le dan a Claude un método en vez de un estilo: primero la marca, pocas decisiones y deliberadas, y evidencia antes de decir «listo».
@@ -63,7 +65,7 @@ Cada entrega termina con lo verificado (con rutas de capturas e informes), lo qu
 
 ## Créditos
 
-Estas skills son obras derivadas, reescritas y adaptadas, de excelentes proyectos de código abierto. Los textos completos de las licencias y la lista de cambios están en el archivo `AVISOS-DE-TERCEROS.md` de cada skill:
+No escribí estas skills desde cero: adapté, integré y traduje excelentes proyectos de código abierto de otras personas en tres skills que trabajan juntas. Los textos completos de las licencias y la lista de cambios están en el archivo `AVISOS-DE-TERCEROS.md` de cada skill:
 
 - [Impeccable](https://github.com/pbakaus/impeccable), de Paul Bakaus (Apache 2.0)
 - [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), de Next Level Builder (MIT)

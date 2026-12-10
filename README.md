@@ -2,6 +2,8 @@
 
 **Design skills for [Claude Code](https://code.claude.com) that make it work like a small design studio: art direction, restrained web motion, and a page review that checks its own work in a real browser.**
 
+Adapted, integrated and translated into Spanish by **Dagoberto Borré**, PMP®.
+
 English · [Español](README.es.md)
 
 Most AI-generated pages look the same: purple gradients, a centered hero, three cards, a fade-in on everything. These skills give Claude a method instead of a style: brand first, few deliberate decisions, and evidence before saying "done".
@@ -63,7 +65,7 @@ Every delivery ends with what was verified (with screenshot and report paths), w
 
 ## Credits
 
-These skills are derived works, rewritten and adapted, of excellent open-source work by others. Full license texts and the list of changes are in each skill's `THIRD-PARTY-NOTICES.md`:
+I did not write these skills from scratch: I adapted, integrated and translated excellent open-source work by others into three skills that work together. Full license texts and the list of changes are in each skill's `THIRD-PARTY-NOTICES.md`:
 
 - [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0)
 - [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder (MIT)

@@ -2,7 +2,7 @@
   "name": "design-skills",
   "version": "0.1.0",
   "description": "Art direction, web motion and page review skills for static web pages and demos, with local QA and visual review tools.",
-  "author": { "name": "the claude-design-skills contributors" },
+  "author": { "name": "Dagoberto Borré" },
   "license": "MIT",
   "keywords": ["design", "web", "motion", "accessibility", "qa", "review"]
 }
